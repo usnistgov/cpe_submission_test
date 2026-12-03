@@ -1,0 +1,67 @@
+name: Path Gatekeeper
+
+on:
+  pull_request:
+    branches:
+      - main
+
+# Explicitly grant the script permission to contents and pull requests
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-and-merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get Changed Files
+        id: files
+        run: |
+          echo "CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | tr '\n' ' ')" >> $GITHUB_ENV
+
+      - name: Verify Actor Permissions
+        shell: python
+        run: |
+          import json
+          import os
+          import sys
+
+          actor = "${{ github.actor }}"
+          changed_files = os.environ.get("CHANGED_FILES", "").split()
+
+          with open(".github/peer-permissions.json") as f:
+              permissions = json.load(f)
+
+          if actor not in permissions:
+              print(f"❌ Error: User '{actor}' is not registered in peer-permissions.json.")
+              sys.exit(1)
+
+          allowed_prefixes = permissions[actor]
+          
+          for file in changed_files:
+              if file.startswith(".github/"):
+                  continue
+                  
+              is_allowed = any(file.startswith(prefix) for prefix in allowed_prefixes)
+              if not is_allowed:
+                  print(f"❌ Access Denied: User '{actor}' is not allowed to modify '{file}'.")
+                  sys.exit(1)
+
+          print("✅ All modified files are within allowed user paths. Validation passed.")
+
+      # This step only executes if the Python script completes successfully (exit code 0)
+      - name: Automatically Merge Authorized PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "🚀 Permissions verified. Merging Pull Request #${{ github.event.pull_request.number }}..."
+          
+          # Use GitHub CLI natively inside the runner runner to merge
+          gh pr merge ${{ github.event.pull_request.number }} --squash --delete-branch
+          
+          echo "🎉 Pull Request successfully merged and remote branch cleaned up!"
