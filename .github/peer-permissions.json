@@ -1,4 +1,4 @@
 {
-  "carolinerosin": ["microsoft/"],
-  "rdb6gg": ["oracle/"]
+  "carolinerosin": ["cpe/microsoft/"],
+  "rdb6gg": ["cpe/oracle/"]
 }
