@@ -22,7 +22,7 @@ jobs:
       - name: Checkout Trusted Configuration
         uses: actions/checkout@v6
         with:
-          ref: refs/heads/working
+          ref: refs/heads/main
           persist-credentials: false
 
       - name: Verify Submitter Permissions
@@ -48,7 +48,7 @@ jobs:
           head_sha = os.environ["PR_HEAD_SHA"]
 
           # 1. Load trusted permissions
-          with open(".github/peer-permissions.json") as f:
+          with open(".github/cpe-submitter-permissions.json") as f:
               permissions = json.load(f)
 
           if actor not in permissions:
