@@ -1,5 +1,5 @@
 
-name: Path Submission Gatekeeper
+name: CPE Submission Path Gatekeeper
 
 on:
   pull_request_target:
