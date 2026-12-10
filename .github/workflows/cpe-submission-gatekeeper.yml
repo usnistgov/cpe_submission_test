@@ -1,0 +1,134 @@
+
+name: Path Submission Gatekeeper
+
+on:
+  pull_request_target:
+    branches:
+      - working
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  verify-paths:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Trusted Configuration
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Verify Submitter Permissions
+        shell: python
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          import json
+          import os
+          import subprocess
+          import sys
+
+          def fail(message):
+              print(f"ERROR: {message}")
+              sys.exit(1)
+
+          actor = os.environ["PR_AUTHOR"]
+          pr_number = os.environ["PR_NUMBER"]
+          repository = os.environ["GITHUB_REPOSITORY"]
+          head_sha = os.environ["PR_HEAD_SHA"]
+
+          # 1. Load trusted permissions
+          with open(".github/peer-permissions.json") as f:
+              permissions = json.load(f)
+
+          if actor not in permissions:
+              fail(f"User '{actor}' is not registered.")
+
+          allowed_prefixes = permissions[actor]
+
+          if not allowed_prefixes or any(
+              not prefix or not prefix.endswith("/")
+              for prefix in allowed_prefixes
+          ):
+              fail("Invalid permission configuration.")
+
+          print(f"Submitter: {actor}")
+          print(f"Allowed paths: {allowed_prefixes}")
+
+          # 2. Retrieve pull request metadata
+          def get_pr():
+              return json.loads(subprocess.check_output(
+                  ["gh", "api",
+                   f"repos/{repository}/pulls/{pr_number}"],
+                  text=True
+              ))
+
+          pr = get_pr()
+
+          if pr["head"]["sha"] != head_sha:
+              fail("Pull request changed before validation.")
+
+          if pr["base"]["ref"] != "working":
+              fail("Invalid target branch.")
+
+          # 3. Retrieve changed files
+          output = subprocess.check_output(
+              [
+                  "gh", "api",
+                  "--paginate", "--slurp",
+                  f"repos/{repository}/pulls/{pr_number}/files"
+              ],
+              text=True
+          )
+
+          changed_files = [
+              file
+              for page in json.loads(output)
+              for file in page
+          ]
+
+          if not changed_files:
+              fail("No changed files found.")
+
+          if len(changed_files) != pr["changed_files"]:
+              fail("Incomplete changed-file list.")
+
+          # 4. Validate every changed file
+          for file in changed_files:
+              filename = file["filename"]
+              status = file["status"]
+
+              print(f"Checking: {filename} ({status})")
+
+              if not any(
+                  filename.startswith(prefix)
+                  for prefix in allowed_prefixes
+              ):
+                  fail(f"Unauthorized path: {filename}")
+
+              if status != "added":
+                  fail(f"Unauthorized operation: {status}")
+
+              if not filename.endswith(".json"):
+                  fail(f"Only JSON files are allowed: {filename}")
+
+          # 5. Verify PR has not changed during validation
+          current_pr = get_pr()
+
+          if current_pr["head"]["sha"] != head_sha:
+              fail("Pull request changed during validation.")
+
+          if current_pr["base"]["ref"] != "working":
+              fail("Target branch changed during validation.")
+
+          print("All permission checks passed.")
