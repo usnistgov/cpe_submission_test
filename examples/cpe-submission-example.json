@@ -1,0 +1,49 @@
+
+{
+  "products": [
+    {
+      "cpe": {
+        "deprecated": false,
+        "cpeName": "cpe:2.3:a:example_vendor:example_product:2.0:*:*:*:*:*:*:*",
+        "titles": [
+          {
+            "title": "Example Vendor Example Product 2.0",
+            "lang": "en-US"
+          }
+        ],
+        "refs": [
+          {
+            "ref": "https://example.com/",
+            "type": "Vendor"
+          },
+          {
+            "ref": "https://example.com/products/example-product/2.0",
+            "type": "Version"
+          }
+        ]
+      }
+    },
+    {
+      "cpe": {
+        "deprecated": false,
+        "cpeName": "cpe:2.3:a:example_vendor:example_product:1.5:*:*:*:*:*:*:*",
+        "titles": [
+          {
+            "title": "Example Vendor Example Product 1.5",
+            "lang": "en-US"
+          }
+        ],
+        "refs": [
+          {
+            "ref": "https://example.com/",
+            "type": "Vendor"
+          },
+          {
+            "ref": "https://example.com/products/example-product/1.5",
+            "type": "Version"
+          }
+        ]
+      }
+    }
+  ]
+}

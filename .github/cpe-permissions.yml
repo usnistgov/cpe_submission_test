@@ -1,0 +1,33 @@
+# CPE folder submission permissions for NVD ingestion.
+# Policy: each folder maps to one vendor and one product scope
+# (specific product name or '*' for all products of that vendor).
+
+folders:
+
+  cpe/microsoft/:
+    # All products under the microsoft vendor
+    allowed_vendors:
+      - microsoft
+    allowed_products:
+      - '*'
+    submitters:
+      - carolinerosin
+      - rdb6
+
+  cpe/oracle_mysql/:
+    # Scoped specifically to Oracle MySQL
+    allowed_vendors:
+      - oracle
+    allowed_products:
+      - mysql
+    submitters:
+      - rdb6
+
+  cpe/oracle_database/:
+    # Scoped specifically to Oracle Database
+    allowed_vendors:
+      - oracle
+    allowed_products:
+      - database
+    submitters:
+      - carolinerosin

@@ -1,0 +1,19 @@
+{
+  "folders": {
+    "cpe/microsoft/": {
+      "allowed_vendors": ["microsoft"],
+      "allowed_products": ["*"],
+      "submitters": ["carolinerosin", "rdb6"]
+    },
+    "cpe/oracle_mysql/": {
+      "allowed_vendors": ["oracle"],
+      "allowed_products": ["*"],
+      "submitters": ["rdb6"]
+    },
+    "cpe/oracle_database/": {
+      "allowed_vendors": ["oracle"],
+      "allowed_products": ["*"],
+      "submitters": ["carolinerosin"]
+    }
+  }
+}

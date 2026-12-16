@@ -1,0 +1,10 @@
+# Claude Code modernization hooks - IDE managed
+.github/modernize/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
