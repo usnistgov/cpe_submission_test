@@ -121,6 +121,85 @@ def run_tests():
     dup_json = b'{"products": [], "products": []}'
     assert_exits(validate_content, dup_json, sub_validator, "dup.json", label="duplicate JSON key")
 
+    # Malformed JSON syntax
+    assert_exits(
+        validate_content,
+        b'{"products": [',
+        sub_validator,
+        "malformed.json",
+        label="malformed JSON syntax",
+    )
+
+    # Top-level and products array bounds / extra properties
+    invalid_docs = [
+        ("missing products key", {}),
+        ("wrong top-level type", []),
+        ("extra root property", {**make_payload(), "extra": 1}),
+        ("empty products array", {"products": []}),
+        (
+            "too many products (> 1000)",
+            {"products": [make_payload()["products"][0]] * 1001},
+        ),
+        (
+            "extra property on product item",
+            {"products": [{**make_payload()["products"][0], "extra": True}]},
+        ),
+    ]
+
+    # Build a valid base CPE object from make_payload() for targeted mutations
+    base_cpe = make_payload()["products"][0]["cpe"]
+
+    def wrap_cpe(mutated_cpe: dict) -> dict:
+        return {"products": [{"cpe": mutated_cpe}]}
+
+    # Missing required cpe fields, bad types, extra cpe field
+    for label, mutated_cpe in [
+        ("missing deprecated", {k: v for k, v in base_cpe.items() if k != "deprecated"}),
+        ("missing cpeName", {k: v for k, v in base_cpe.items() if k != "cpeName"}),
+        ("missing titles", {k: v for k, v in base_cpe.items() if k != "titles"}),
+        ("non-boolean deprecated", {**base_cpe, "deprecated": "false"}),
+        ("extra cpe property", {**base_cpe, "unexpected": "value"}),
+    ]:
+        invalid_docs.append((label, wrap_cpe(mutated_cpe)))
+
+    # Bad cpeName formats
+    for bad_name in [
+        "cpe:2.3:a:*:windows_10:10.0:*:*:*:*:*:*:*",
+        "cpe:2.3:a:microsoft:-:10.0:*:*:*:*:*:*:*",
+        "cpe:2.3:z:microsoft:windows_10:10.0:*:*:*:*:*:*:*",
+        "cpe:2.3:a:microsoft:windows_10",
+    ]:
+        invalid_docs.append((f"bad cpeName ({bad_name})", wrap_cpe({**base_cpe, "cpeName": bad_name})))
+
+    # Bad titles
+    for label, bad_titles in [
+        ("empty titles", []),
+        ("empty title string", [{"title": "", "lang": "en"}]),
+        ("title over 512 chars", [{"title": "x" * 513, "lang": "en"}]),
+        ("invalid lang tag", [{"title": "Windows 10", "lang": "123"}]),
+        ("extra title property", [{"title": "Windows 10", "lang": "en", "extra": "x"}]),
+    ]:
+        invalid_docs.append((label, wrap_cpe({**base_cpe, "titles": bad_titles})))
+
+    # Bad refs (when present)
+    for label, bad_refs in [
+        ("empty refs", []),
+        ("non-http(s) ref URI", [{"ref": "ftp://example.com/file", "type": "Vendor"}]),
+        ("ref over 1024 chars", [{"ref": "https://example.com/" + ("a" * 1010), "type": "Vendor"}]),
+        ("invalid ref type enum", [{"ref": "https://example.com", "type": "NotARealType"}]),
+        ("extra ref property", [{"ref": "https://example.com", "type": "Vendor", "extra": "x"}]),
+    ]:
+        invalid_docs.append((label, wrap_cpe({**base_cpe, "refs": bad_refs})))
+
+    for label, doc_obj in invalid_docs:
+        assert_exits(
+            validate_content,
+            json.dumps(doc_obj).encode("utf-8"),
+            sub_validator,
+            "schema_case.json",
+            label=label,
+        )
+
     # 7. Content permission checks
     assert_exits(
         gatekeeper.verify_cpe_content,
