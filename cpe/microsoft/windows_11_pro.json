@@ -1,0 +1,22 @@
+{
+  "products": [
+    {
+      "cpe": {
+        "deprecated": false,
+        "cpeName": "cpe:2.3:o:microsoft:windows_11_pro:23h2:*:*:*:*:*:*:*",
+        "titles": [
+          {
+            "title": "Microsoft Windows 11 Pro 23H2",
+            "lang": "en"
+          }
+        ],
+        "refs": [
+          {
+            "ref": "https://learn.microsoft.com/en-us/windows/release-health/",
+            "type": "Product"
+          }
+        ]
+      }
+    }
+  ]
+}
