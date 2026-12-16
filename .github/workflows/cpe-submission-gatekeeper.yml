@@ -1,4 +1,3 @@
-
 name: CPE Submission Path Gatekeeper
 
 on:
@@ -9,126 +8,98 @@ on:
       - opened
       - reopened
       - synchronize
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/cpe-permissions.yml'
+      - '.github/schemas/**'
+      - '.github/scripts/**'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/cpe-permissions.yml'
+      - '.github/schemas/**'
 
-permissions:
-  contents: read
-  pull-requests: read
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   verify-paths:
+    name: Validate Submitter Folder & CPE JSON Schema
+    if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
 
     steps:
-      - name: Checkout Trusted Configuration
-        uses: actions/checkout@v6
+      - name: Checkout Trusted Configuration from main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          # main is kept clean of user input and holds authoritative rules/schemas
           ref: refs/heads/main
           persist-credentials: false
+          sparse-checkout: |
+            .github/cpe-permissions.yml
+            .github/schemas
+            .github/scripts
 
-      - name: Verify Submitter Permissions
-        shell: python
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install --disable-pip-version-check jsonschema==4.26.0 PyYAML==6.0.5
+
+      - name: Verify Submitter Permissions and CPE JSON Schema
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python .github/scripts/validate_cpe_submission.py
+
+      - name: Post Validation Summary
+        if: success()
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
-          import json
-          import os
-          import subprocess
-          import sys
+          {
+            echo "### CPE Pre-Ingestion Validation Passed"
+            echo "- **Submitter:** \`${PR_AUTHOR}\`"
+            echo "- **Next Step:** Once merged to \`working\`, the NVD batch processor will validate CPE search-string permissions, ingest approved CPEs, clean up \`working\`, and email processing results."
+          } >> "${GITHUB_STEP_SUMMARY}"
 
-          def fail(message):
-              print(f"ERROR: {message}")
-              sys.exit(1)
+  validate-mappings:
+    name: Validate Internal Permission Config Schema
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
 
-          actor = os.environ["PR_AUTHOR"]
-          pr_number = os.environ["PR_NUMBER"]
-          repository = os.environ["GITHUB_REPOSITORY"]
-          head_sha = os.environ["PR_HEAD_SHA"]
+    steps:
+      - name: Checkout main configuration
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
-          # 1. Load trusted permissions
-          with open(".github/cpe-submitter-permissions.json") as f:
-              permissions = json.load(f)
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.11'
 
-          if actor not in permissions:
-              fail(f"User '{actor}' is not registered.")
+      - name: Install dependencies
+        run: pip install --disable-pip-version-check jsonschema==4.26.0 PyYAML==6.0.5
 
-          allowed_prefixes = permissions[actor]
-
-          if not allowed_prefixes or any(
-              not prefix or not prefix.endswith("/")
-              for prefix in allowed_prefixes
-          ):
-              fail("Invalid permission configuration.")
-
-          print(f"Submitter: {actor}")
-          print(f"Allowed paths: {allowed_prefixes}")
-
-          # 2. Retrieve pull request metadata
-          def get_pr():
-              return json.loads(subprocess.check_output(
-                  ["gh", "api",
-                   f"repos/{repository}/pulls/{pr_number}"],
-                  text=True
-              ))
-
-          pr = get_pr()
-
-          if pr["head"]["sha"] != head_sha:
-              fail("Pull request changed before validation.")
-
-          if pr["base"]["ref"] != "working":
-              fail("Invalid target branch.")
-
-          # 3. Retrieve changed files
-          output = subprocess.check_output(
-              [
-                  "gh", "api",
-                  "--paginate", "--slurp",
-                  f"repos/{repository}/pulls/{pr_number}/files"
-              ],
-              text=True
-          )
-
-          changed_files = [
-              file
-              for page in json.loads(output)
-              for file in page
-          ]
-
-          if not changed_files:
-              fail("No changed files found.")
-
-          if len(changed_files) != pr["changed_files"]:
-              fail("Incomplete changed-file list.")
-
-          # 4. Validate every changed file
-          for file in changed_files:
-              filename = file["filename"]
-              status = file["status"]
-
-              print(f"Checking: {filename} ({status})")
-
-              if not any(
-                  filename.startswith(prefix)
-                  for prefix in allowed_prefixes
-              ):
-                  fail(f"Unauthorized path: {filename}")
-
-              if status != "added":
-                  fail(f"Unauthorized operation: {status}")
-
-              if not filename.endswith(".json"):
-                  fail(f"Only JSON files are allowed: {filename}")
-
-          # 5. Verify PR has not changed during validation
-          current_pr = get_pr()
-
-          if current_pr["head"]["sha"] != head_sha:
-              fail("Pull request changed during validation.")
-
-          if current_pr["base"]["ref"] != "working":
-              fail("Target branch changed during validation.")
-
-          print("All permission checks passed.")
+      - name: Validate mapping and submission schemas
+        run: python .github/scripts/validate_configs.py
