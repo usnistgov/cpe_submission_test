@@ -53,11 +53,11 @@ def validate_content(
 
     errors = list(validator.iter_errors(doc))
     if errors:
-        print(f"Schema validation failed for {filename}:")
+        print(f"Schema validation failed for {filename}:", flush=True)
         for e in errors:
             path = "/".join(map(str, e.absolute_path)) or "/"
-            print(f"  {path}: {e.message}")
+            print(f"  {path}: {e.message}", flush=True)
         raise SystemExit(1)
 
-    print(f"JSON schema validation passed: {filename}")
+    print(f"JSON schema validation passed: {filename}", flush=True)
     return doc

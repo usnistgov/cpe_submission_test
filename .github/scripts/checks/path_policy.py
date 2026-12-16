@@ -30,14 +30,14 @@ def verify_changed_files(
         if not isinstance(filename, str) or not filename or not isinstance(status, str) or not status:
             raise SystemExit(f"ERROR: Missing filename or status in PR file entry: {entry}")
 
-        print(f"Checking: {filename} ({status})")
-
         matching_prefixes = [p for p in prefixes if filename.startswith(p)]
         if not matching_prefixes:
             who = f" for user '{submitter}'" if submitter else ""
             raise SystemExit(
                 f"ERROR: Unauthorized path: {filename}{who} (allowed prefixes: {sorted(prefixes)})"
             )
+
+        print(f"Checking: {filename} ({status})", flush=True)
 
         prefix = max(matching_prefixes, key=len)
         relative_name = filename[len(prefix) :]

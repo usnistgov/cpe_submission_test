@@ -59,6 +59,6 @@ def verify_author(actor: str, permissions: dict) -> list[str]:
     if not allowed:
         raise SystemExit(f"ERROR: User '{actor}' is not registered or has no folder access.")
 
-    print(f"Submitter: {actor}")
-    print(f"Allowed paths: {allowed}")
+    print(f"Submitter: {actor}", flush=True)
+    print(f"Allowed paths: {allowed}", flush=True)
     return allowed
