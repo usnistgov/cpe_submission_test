@@ -142,7 +142,7 @@ def main(repo_root: Path | None = None) -> None:
     if not all(isinstance(item, dict) for item in changed_files):
         raise SystemExit(f"ERROR: Malformed PR file entries returned: {changed_files}")
 
-    verify_changed_files(changed_files, allowed_prefixes, pr_changed_count)
+    verify_changed_files(changed_files, allowed_prefixes, pr_changed_count, submitter=actor)
 
     tree_map = get_tree(head_repo, head_sha)
     validator = load_schema(root)

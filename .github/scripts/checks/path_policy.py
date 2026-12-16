@@ -5,6 +5,7 @@ def verify_changed_files(
     changed_files: list[dict],
     allowed_prefixes: list[str] | set[str],
     pr_changed_files_count: int,
+    submitter: str | None = None,
 ) -> None:
     """Validate changed files are added JSON files directly under allowed prefixes."""
     if not isinstance(changed_files, list) or not changed_files:
@@ -33,7 +34,10 @@ def verify_changed_files(
 
         matching_prefixes = [p for p in prefixes if filename.startswith(p)]
         if not matching_prefixes:
-            raise SystemExit(f"ERROR: Unauthorized path: {filename}")
+            who = f" for user '{submitter}'" if submitter else ""
+            raise SystemExit(
+                f"ERROR: Unauthorized path: {filename}{who} (allowed prefixes: {sorted(prefixes)})"
+            )
 
         prefix = max(matching_prefixes, key=len)
         relative_name = filename[len(prefix) :]
