@@ -1,0 +1,22 @@
+{
+  "products": [
+    {
+      "cpe": {
+        "deprecated": false,
+        "cpeName": "cpe:2.3:a:oracle:mysql:8.0.36:*:*:*:*:*:*:*",
+        "titles": [
+          {
+            "title": "Oracle MySQL 8.0.36",
+            "lang": "en"
+          }
+        ],
+        "refs": [
+          {
+            "ref": "https://dev.mysql.com/doc/relnotes/mysql/8.0/en/news-8-0-36.html",
+            "type": "Change Log"
+          }
+        ]
+      }
+    }
+  ]
+}
