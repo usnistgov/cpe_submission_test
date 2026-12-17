@@ -7,11 +7,12 @@ from pathlib import Path
 # with a dot (such as hidden/dotfile entries like ".hidden.json"), case-insensitively.
 SAFE_BASENAME_RE = re.compile(r"^(?!\.)[^/]+\.json$", re.IGNORECASE)
 
-# Matches a CPE 2.3 formatted string prefix and captures two leading components:
-#   - Group 1: vendor component (allowing escaped colons "\:" within the field)
-#   - Group 2: product component (allowing escaped colons "\:" within the field)
-# Expects "cpe:2.3:" followed by part ("a", "h", or "o") and colon delimiters.
-CPE_PATTERN = re.compile(r"^cpe:2\.3:[aho]:((?:\\:|[^:])+):((?:\\:|[^:])+):")
+# Matches a CPE 2.3 formatted string prefix and captures three leading components:
+#   - Group 1: part component ("a", "h", or "o")
+#   - Group 2: vendor component (allowing escaped colons "\:" within the field)
+#   - Group 3: product component (allowing escaped colons "\:" within the field)
+# Expects "cpe:2.3:" followed by part and colon delimiters.
+CPE_PATTERN = re.compile(r"^cpe:2\.3:([aho]):((?:\\:|[^:])+):((?:\\:|[^:])+):")
 
 # Maximum allowed size per submitted JSON file in bytes (1 MiB = 1,048,576 bytes)
 # to prevent oversized payloads or memory spikes during validation.

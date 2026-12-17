@@ -41,6 +41,21 @@
                 }
               }
             },
+            "allowed_parts": {
+              "type": "array",
+              "description": "Allowed CPE 2.3 part values for this folder: 'a' application, 'h' hardware, 'o' operating system, or '*' for all parts. Either '*' alone or a list of a/h/o, not mixed.",
+              "minItems": 1,
+              "uniqueItems": true,
+              "oneOf": [
+                {
+                  "items": { "const": "*" },
+                  "maxItems": 1
+                },
+                {
+                  "items": { "enum": ["a", "h", "o"] }
+                }
+              ]
+            },
             "submitters": {
               "type": "array",
               "description": "Unique GitHub usernames authorized to submit files to this folder.",
@@ -52,7 +67,7 @@
               "uniqueItems": true
             }
           },
-          "required": ["allowed_vendors", "allowed_products", "submitters"],
+          "required": ["allowed_vendors", "allowed_products", "allowed_parts", "submitters"],
           "additionalProperties": false
         }
       },

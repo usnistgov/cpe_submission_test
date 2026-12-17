@@ -24,8 +24,8 @@ def find_repo_root(start: Path | None = None) -> Path:
     )
 
 
-def parse_cpe_vendor_product(cpe_name: str) -> tuple[str, str]:
-    """Parse vendor and product from CPE 2.3 formatted string."""
+def parse_cpe_vendor_product(cpe_name: str) -> tuple[str, str, str]:
+    """Parse part, vendor and product from CPE 2.3 formatted string."""
     if not isinstance(cpe_name, str):
         raise SystemExit(f"ERROR: Invalid CPE 2.3 name format: {cpe_name}")
 
@@ -33,17 +33,18 @@ def parse_cpe_vendor_product(cpe_name: str) -> tuple[str, str]:
     if not m:
         raise SystemExit(f"ERROR: Invalid CPE 2.3 name format: {cpe_name}")
 
-    raw_vendor, raw_product = m.group(1), m.group(2)
+    raw_part, raw_vendor, raw_product = m.group(1), m.group(2), m.group(3)
     for label, raw_val in (("vendor", raw_vendor), ("product", raw_product)):
         # Reject an unescaped trailing backslash (odd number of trailing backslashes)
         trailing_slashes = len(raw_val) - len(raw_val.rstrip("\\"))
         if trailing_slashes % 2 == 1:
             raise SystemExit(f"ERROR: Malformed trailing escape in CPE {label}: {cpe_name}")
 
+    part = raw_part.lower()
     vendor, product = raw_vendor.lower(), raw_product.lower()
     if vendor in {"*", "-"} or product in {"*", "-"}:
         raise SystemExit(f"ERROR: Wildcard/NA vendor or product not allowed in submission: {cpe_name}")
-    return vendor, product
+    return part, vendor, product
 
 
 def verify_cpe_content(
@@ -66,11 +67,14 @@ def verify_cpe_content(
 
     raw_vendors = rule.get("allowed_vendors")
     raw_products = rule.get("allowed_products")
+    raw_parts = rule.get("allowed_parts")
 
     if not isinstance(raw_vendors, list) or len(raw_vendors) != 1:
         raise SystemExit(f"ERROR: Folder '{folder_prefix}' must define exactly one allowed_vendor.")
     if not isinstance(raw_products, list) or len(raw_products) != 1:
         raise SystemExit(f"ERROR: Folder '{folder_prefix}' must define exactly one allowed_products entry.")
+    if not isinstance(raw_parts, list) or len(raw_parts) < 1:
+        raise SystemExit(f"ERROR: Folder '{folder_prefix}' must define at least one allowed_part.")
 
     expected_vendor = str(raw_vendors[0]).strip().lower()
     if not expected_vendor or expected_vendor in {"*", "-"}:
@@ -79,6 +83,17 @@ def verify_cpe_content(
     expected_product = str(raw_products[0]).strip().lower()
     if not expected_product or expected_product == "-":
         raise SystemExit(f"ERROR: Invalid allowed_products entry for folder '{folder_prefix}'.")
+
+    allowed_parts = {str(p).strip().lower() for p in raw_parts}
+    # Validate allowed_parts: either '*' alone or subset of a/h/o, not mixed
+    if "*" in allowed_parts:
+        if allowed_parts != {"*"}:
+            raise SystemExit(f"ERROR: Folder '{folder_prefix}' allowed_parts cannot mix '*' with specific parts.")
+        parts_allowed = None  # wildcard
+    else:
+        if not allowed_parts.issubset({"a", "h", "o"}):
+            raise SystemExit(f"ERROR: Folder '{folder_prefix}' allowed_parts must be subset of a/h/o or '*' wildcard.")
+        parts_allowed = allowed_parts
 
     products = doc.get("products")
     if not isinstance(products, list) or not products:
@@ -90,7 +105,7 @@ def verify_cpe_content(
         if not cpe_name or not isinstance(cpe_name, str):
             raise SystemExit("ERROR: cpeName missing or invalid in submission.")
 
-        vendor, product = parse_cpe_vendor_product(cpe_name)
+        part, vendor, product = parse_cpe_vendor_product(cpe_name)
         if vendor != expected_vendor:
             raise SystemExit(
                 f"ERROR: Vendor '{vendor}' does not match allowed vendor '{expected_vendor}' in folder '{folder_prefix}'."
@@ -98,6 +113,10 @@ def verify_cpe_content(
         if expected_product != "*" and product != expected_product:
             raise SystemExit(
                 f"ERROR: Product '{product}' does not match allowed product '{expected_product}' in folder '{folder_prefix}'."
+            )
+        if parts_allowed is not None and part not in parts_allowed:
+            raise SystemExit(
+                f"ERROR: Part '{part}' does not match allowed parts {sorted(parts_allowed)} in folder '{folder_prefix}'."
             )
 
     print(f"Content permission check passed for folder {folder_prefix}")

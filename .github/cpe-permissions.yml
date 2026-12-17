@@ -1,11 +1,14 @@
 # CPE folder submission permissions for NVD ingestion.
 # Policy: each folder maps to one vendor and one product scope
 # (specific product name or '*' for all products of that vendor).
+# Part scope: allowed_parts restricts CPE 2.3 part values a/h/o per folder.
 
 folders:
 
   cpe/microsoft/:
     # All products under the microsoft vendor
+    allowed_parts:
+      - '*'
     allowed_vendors:
       - microsoft
     allowed_products:
@@ -16,6 +19,8 @@ folders:
 
   cpe/oracle_mysql/:
     # Scoped specifically to Oracle MySQL
+    allowed_parts:
+      - a
     allowed_vendors:
       - oracle
     allowed_products:
@@ -25,6 +30,9 @@ folders:
 
   cpe/oracle_database/:
     # Scoped specifically to Oracle Database
+    allowed_parts:
+      - a
+      - o
     allowed_vendors:
       - oracle
     allowed_products:
