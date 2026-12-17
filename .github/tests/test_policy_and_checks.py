@@ -72,14 +72,15 @@ def run_tests():
     )
 
     # 4. CPE 2.3 parsing
-    vendor, product = gatekeeper.parse_cpe_vendor_product(
+    part, vendor, product = gatekeeper.parse_cpe_vendor_product(
         "cpe:2.3:a:Microsoft:Office_365:16.0:*:*:*:*:*:*:*"
     )
-    assert (vendor, product) == ("microsoft", "office_365")
+    assert (part, vendor, product) == ("a", "microsoft", "office_365")
 
-    vendor_esc, product_esc = gatekeeper.parse_cpe_vendor_product(
+    part_esc, vendor_esc, product_esc = gatekeeper.parse_cpe_vendor_product(
         r"cpe:2.3:a:Vendor\:Name:Prod\:Name:1.0:*:*:*:*:*:*:*"
     )
+    assert part_esc == "a"
     assert vendor_esc == r"vendor\:name"
     assert product_esc == r"prod\:name"
 

@@ -1,5 +1,7 @@
 folders:
   cpe/microsoft/:
+    allowed_parts:
+      - "*"
     allowed_vendors:
       - microsoft
     allowed_products:
@@ -10,6 +12,8 @@ folders:
       - sarahlee
 
   cpe/oracle_mysql/:
+    allowed_parts:
+      - "*"
     allowed_vendors:
       - oracle
     allowed_products:
@@ -18,6 +22,8 @@ folders:
       - davidchen
   
   cpe/oracle_database/:
+    allowed_parts:
+      - "*"
     allowed_vendors:
       - oracle
     allowed_products:
