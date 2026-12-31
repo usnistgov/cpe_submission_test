@@ -1,0 +1,73 @@
+{
+  "submission_root_folders": {
+    "cpe_submissions": {
+      "path": "cpe/",
+      "submission_type": "cpe"
+    },
+    "configuration_submissions": {
+      "path": "configuration/",
+      "submission_type": "configuration"
+    }
+  },
+  "submission_folders": {
+    "cpe/microsoft/": {
+      "allowed_vendors": [
+        "microsoft"
+      ],
+      "allowed_products": [
+        "*"
+      ],
+      "allowed_parts": [
+        "*"
+      ],
+      "submitters": [
+        "carolinerosin",
+        "rdb6"
+      ]
+    },
+    "cpe/oracle_mysql/": {
+      "allowed_vendors": [
+        "oracle"
+      ],
+      "allowed_products": [
+        "mysql"
+      ],
+      "allowed_parts": [
+        "a"
+      ],
+      "submitters": [
+        "rdb6"
+      ]
+    },
+    "cpe/oracle_database/": {
+      "allowed_vendors": [
+        "oracle"
+      ],
+      "allowed_products": [
+        "database"
+      ],
+      "allowed_parts": [
+        "a",
+        "o"
+      ],
+      "submitters": [
+        "carolinerosin"
+      ]
+    },
+    "configuration/apple/": {
+      "allowed_vendors": [
+        "apple"
+      ],
+      "allowed_products": [
+        "*"
+      ],
+      "allowed_parts": [
+        "*"
+      ],
+      "submitters": [
+        "carolinerosin",
+        "rdb6"
+      ]
+    }
+  }
+}

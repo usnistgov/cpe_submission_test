@@ -36,7 +36,7 @@ def load_permissions(repo_root: Path) -> dict:
     if not isinstance(data, dict):
         return {}
 
-    folders = data.get("folders")
+    folders = data.get("submission_folders")
     return folders if isinstance(folders, dict) else {}
 
 

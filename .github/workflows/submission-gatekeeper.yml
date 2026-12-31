@@ -1,4 +1,4 @@
-name: CPE Submission Path Gatekeeper
+name: CPE & Config Submission Path Gatekeeper
 
 on:
   pull_request_target:
@@ -11,15 +11,11 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - '.github/cpe-permissions.yml'
-      - '.github/schemas/**'
-      - '.github/scripts/**'
   push:
     branches:
       - main
     paths:
-      - '.github/cpe-permissions.yml'
+      - '.github/submission-permissions.yml'
       - '.github/schemas/**'
 
 permissions: {}
@@ -29,8 +25,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
-  verify-paths:
-    name: Validate Submitter Folder & CPE JSON Schema
+  validate-submissions:
+    name: Validate CPE and CVE Configuration Submissions
     if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -39,14 +35,14 @@ jobs:
       pull-requests: read
 
     steps:
-      - name: Checkout Trusted Configuration from main
+      - name: Checkout Trusted Validation Files (main branch)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           # main is kept clean of user input and holds authoritative rules/schemas
           ref: refs/heads/main
           persist-credentials: false
           sparse-checkout: |
-            .github/cpe-permissions.yml
+            .github/submission-permissions.yml
             .github/schemas
             .github/scripts
 
@@ -58,7 +54,17 @@ jobs:
       - name: Install dependencies
         run: pip install --disable-pip-version-check jsonschema==4.26.0 PyYAML==6.0.5
 
-      - name: Verify Submitter Permissions and CPE JSON Schema
+      - name: Validate Submission Paths and Authorization
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python .github/scripts/validate_submission_paths.py
+
+      - name: Validate CPE Submission Files (Schema & Permissions)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
@@ -68,19 +74,29 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python .github/scripts/validate_cpe_submission.py
 
+      - name: Validate CVE Configuration Submission Files (Schema & Permissions) 
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python .github/scripts/validate_config_submission.py
+
       - name: Post Validation Summary
         if: success()
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           {
-            echo "### CPE Pre-Ingestion Validation Passed"
+            echo "### Submission Validation Passed"
             echo "- **Submitter:** \`${PR_AUTHOR}\`"
-            echo "- **Next Step:** Once merged to \`working\`, the NVD batch processor will validate CPE search-string permissions, ingest approved CPEs, clean up \`working\`, and email processing results."
+            echo "- **Next Step:** Once merged to \`working\`, the NVD batch processor will validate permissions, ingest approved submissions, clean up \`working\`, and email processing results."
           } >> "${GITHUB_STEP_SUMMARY}"
 
-  validate-mappings:
-    name: Validate Internal Permission Config Schema
+  validate-configs:
+    name: Validate Submissions Permissions Configuration and JSON Schemas
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -88,7 +104,7 @@ jobs:
       contents: read
 
     steps:
-      - name: Checkout main configuration
+      - name: Checkout Trusted Configuration (main branch)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
@@ -101,5 +117,12 @@ jobs:
       - name: Install dependencies
         run: pip install --disable-pip-version-check jsonschema==4.26.0 PyYAML==6.0.5
 
-      - name: Validate mapping and submission schemas
+      - name: Validate Permission Configuration and JSON Schemas
         run: python .github/scripts/validate_configs.py
+
+      - name: Post Validation Summary
+        if: success()
+        run: |
+          {
+            echo "### Submissions Permission Configuration and JSON Schemas Validation Passed"
+          } >> "${GITHUB_STEP_SUMMARY}"

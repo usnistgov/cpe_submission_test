@@ -1,9 +1,12 @@
-# CPE folder submission permissions for NVD ingestion.
-# Policy: each folder maps to one vendor and one product scope
-# (specific product name or '*' for all products of that vendor).
-# Part scope: allowed_parts restricts CPE 2.3 part values a/h/o per folder.
+submission_root_folders:
+  cpe_submissions:
+    path: cpe/
+    submission_type: cpe
+  configuration_submissions:
+    path: configuration/
+    submission_type: configuration
 
-folders:
+submission_folders:
 
   cpe/microsoft/:
     # All products under the microsoft vendor
@@ -39,3 +42,15 @@ folders:
       - database
     submitters:
       - carolinerosin
+
+  configuration/apple/:
+    # All Apple products (Config/CVE configuration submissions)
+    allowed_parts:
+      - '*'
+    allowed_vendors:
+      - apple
+    allowed_products:
+      - '*'
+    submitters:
+      - carolinerosin
+      - rdb6

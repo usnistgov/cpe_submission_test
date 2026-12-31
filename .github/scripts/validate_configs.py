@@ -10,6 +10,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from policy_config import (  # noqa: E402
+    CONFIG_SUBMISSION_SCHEMA_REL_PATH,
     PERMISSIONS_REL_PATH,
     PERMISSIONS_SCHEMA_REL_PATH,
     REPO_ROOT_MARKERS,
@@ -37,6 +38,7 @@ def main(repo_root: Path | None = None) -> None:
     perm_schema_path = root / PERMISSIONS_SCHEMA_REL_PATH
     permissions_path = root / PERMISSIONS_REL_PATH
     sub_schema_path = root / SUBMISSION_SCHEMA_REL_PATH
+    config_schema_path = root / CONFIG_SUBMISSION_SCHEMA_REL_PATH
 
     try:
         perm_schema = json.loads(perm_schema_path.read_text(encoding="utf-8"))
@@ -55,13 +57,21 @@ def main(repo_root: Path | None = None) -> None:
         loc = ".".join(str(p) for p in exc.path) or "<root>"
         fail(f"Permissions config failed schema validation at '{loc}': {exc.message}")
 
+    # Folder names are independent of submission_type; no path/type consistency enforced.
+
     try:
         sub_schema = json.loads(sub_schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(sub_schema)
     except (OSError, json.JSONDecodeError, SchemaError) as exc:
         fail(f"Invalid submission schema ({SUBMISSION_SCHEMA_REL_PATH}): {exc}")
 
-    print("Permission config and submission schema are valid.")
+    try:
+        config_schema = json.loads(config_schema_path.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(config_schema)
+    except (OSError, json.JSONDecodeError, SchemaError) as exc:
+        fail(f"Invalid config submission schema ({CONFIG_SUBMISSION_SCHEMA_REL_PATH}): {exc}")
+
+    print("Permission config, submission, and config submission schemas are valid.")
 
 
 if __name__ == "__main__":

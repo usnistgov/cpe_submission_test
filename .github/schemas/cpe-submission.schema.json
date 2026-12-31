@@ -21,7 +21,7 @@
       "description": "13-component CPE 2.3 formatted string (cpe:2.3:part:vendor:product:version:update:edition:language:sw_edition:target_sw:target_hw:other) with non-wildcard vendor and product.",
       "minLength": 29,
       "maxLength": 1024,
-      "pattern": "^cpe:2\\.3:[aho]:(?!\\*:|-:)(?:\\\\:|[^:\\s])+:(?!\\*:|-:)(?:\\\\:|[^:\\s])+(?::(?:\\*|-(?=:|$)|(?:\\\\:|[^:\\s])+)){9}$"
+      "pattern": "^cpe:2\\.3:[aho]:(?!\\*:|-:)(?:\\\\:|[^:\\s])+:(?!\\*:|-:)(?:\\\\:|[^:\\s])+(?::(?:\\*|-(?=:|$)|(?:\\\\:|[^:\\s])+)){8}$"
     },
     "defProduct": {
       "type": "object",

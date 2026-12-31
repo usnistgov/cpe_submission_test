@@ -1,4 +1,12 @@
-folders:
+submission_root_folders:
+  cpe_submissions:
+    path: cpe/
+    submission_type: cpe
+  configuration_submissions:
+    path: configuration/
+    submission_type: configuration
+
+submission_folders:
   cpe/microsoft/:
     allowed_parts:
       - "*"

@@ -41,10 +41,13 @@ def verify_changed_files(
 
         prefix = max(matching_prefixes, key=len)
         relative_name = filename[len(prefix) :]
-        # Disallow nested subdirectories, hidden dotfiles, or path traversal
-        if "/" in relative_name or ".." in relative_name or not SAFE_BASENAME_RE.match(relative_name):
+        # Allow README.md (admin-controlled via CODEOWNERS) or flat non-hidden .json files
+        is_readme = relative_name == "README.md"
+        if "/" in relative_name or ".." in relative_name or (
+            not is_readme and not SAFE_BASENAME_RE.match(relative_name)
+        ):
             raise SystemExit(
-                f"ERROR: Invalid filename '{filename}'. Must be a flat, non-hidden .json file directly under '{prefix}'."
+                f"ERROR: Invalid filename '{filename}'. Must be a flat, non-hidden .json file or README.md directly under '{prefix}'."
             )
 
         if status != "added":
