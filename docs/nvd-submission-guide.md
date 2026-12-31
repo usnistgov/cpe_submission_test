@@ -1,4 +1,4 @@
-# NIST NVD CPE Submission Repository
+# NIST NVD CPE & Configuration Submission Repository
 
 NIST's National Vulnerability Database (NVD) accepts Official Common Platform Enumeration (CPE) dictionary submissions from authorized vendors and maintainers through this repository.
 
@@ -9,7 +9,7 @@ NIST's National Vulnerability Database (NVD) accepts Official Common Platform En
 ## Prerequisites & Onboarding
 
 1. **Two-Factor Authentication (2FA):** You must have 2FA enabled on your GitHub account and accept your invitation to the NIST GitHub organization/repository so 2FA enforcement is active.
-2. **Folder Authorization:** Each submitter is assigned one or more vendor/product folders under `cpe/` (for example, `cpe/microsoft/` or `cpe/oracle/`), governed by `.github/cpe-permissions.yml` on `main`.
+2. **Folder Authorization:** Each submitter is assigned one or more vendor/product folders under `cpe/` (for example, `cpe/microsoft/` or `cpe/oracle/`), governed by `.github/submission-permissions.yml` on `main`.
    * To request onboarding or update authorized GitHub usernames/vendor scopes, contact the NIST NVD CPE Team at [contact-email] *(verify target alias)* with your GitHub username and target CPE vendor/product strings.
 
 ---
@@ -47,7 +47,7 @@ NIST's National Vulnerability Database (NVD) accepts Official Common Platform En
 
 4. **Open a Pull Request to `working`:**
    Open a PR from your `your-branch` branch to `working`. The CPE Submission Path Gatekeeper will run automatically and validate:
-   * Submitter folder and part permissions against `.github/cpe-permissions.yml`
+   * Submitter folder and part permissions against `.github/submission-permissions.yml`
    * JSON schema validity
    * CPE vendor/product/part matching
 
@@ -55,3 +55,31 @@ NIST's National Vulnerability Database (NVD) accepts Official Common Platform En
 
 5. **Merge and ingestion:**
    Once checks pass, the PR can be merged to `working`. The batch processor will ingest approved CPEs, remove the processed file from `working`, and email a processing summary to the submitter.
+
+---
+
+## Configuration (CVE) Submissions
+
+NIST's NVD also accepts CVE configuration submissions (vulnerable configuration data) through this repository. Configuration submissions use the `.github/schemas/config-submission.schema.json` schema and are validated by the same gatekeeper.
+
+### File placement
+
+Add your configuration JSON under your authorized `configuration/` folder, e.g. `configuration/apple/`:
+
+```bash
+mkdir -p configuration/apple
+# create your configuration JSON file, e.g. configuration/apple/my-config-20261215.json
+```
+
+The file must conform to `.github/schemas/config-submission.schema.json`. Each `cpeMatch.criteria` value must use CPE 2.3 names for your authorized vendor/product.
+
+### Step-by-step
+
+1. **Fork and Sync `working`** (same as above).
+2. **Create the configuration JSON file** under `configuration/<assigned_folder>/`.
+3. **Commit and push.**
+4. **Open a Pull Request to `working`.** The gatekeeper will validate:
+   * Submitter folder permissions against `.github/submission-permissions.yml`
+   * JSON schema validity (`.github/schemas/config-submission.schema.json`)
+   * CPE vendor/product/part matching for every `cpeMatch.criteria`
+5. **Merge and ingestion:** Once checks pass, the PR can be merged. The batch processor ingests approved configurations and emails a processing summary.
