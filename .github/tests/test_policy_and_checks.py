@@ -40,9 +40,10 @@ def run_tests():
             {"filename": "cpe/microsoft/_cpe_2026.json", "status": "added"},
             {"filename": "cpe/microsoft/-item.json", "status": "added"},
             {"filename": "cpe/microsoft/MyFile.JSON", "status": "added"},
+            {"filename": "cpe/microsoft/README.md", "status": "added"},
         ],
         ["cpe/microsoft/"],
-        4,
+        5,
     )
 
     for bad_files, expected_count in [
@@ -212,7 +213,7 @@ def run_tests():
     )
 
     raw_invalid_vendor = json.dumps(
-        make_payload(cpe_name="cpe:2.3:o:oracle:db:*:*:*:*:*:*:*:*:*")
+        make_payload(cpe_name="cpe:2.3:o:oracle:db:*:*:*:*:*:*:*:*")
     ).encode("utf-8")
     invalid_vendor_doc = validate_content(raw_invalid_vendor, sub_validator, "oracle.json")
     assert_exits(
@@ -225,7 +226,7 @@ def run_tests():
     )
 
     raw_wildcard_prod = json.dumps(
-        make_payload(cpe_name="cpe:2.3:a:microsoft:office_365:*:*:*:*:*:*:*:*:*")
+        make_payload(cpe_name="cpe:2.3:a:microsoft:office_365:*:*:*:*:*:*:*:*")
     ).encode("utf-8")
     wildcard_prod_doc = validate_content(raw_wildcard_prod, sub_validator, "m365.json")
     gatekeeper.verify_cpe_content(wildcard_prod_doc, "cpe/microsoft/", "marksmith", test_permissions)

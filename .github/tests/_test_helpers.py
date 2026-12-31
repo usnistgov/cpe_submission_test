@@ -27,6 +27,7 @@ SCRIPTS_DIR = _bootstrap_scripts_dir(HERE)
 from checks.permissions import load_permissions  # noqa: E402
 from checks.schema_validate import load_schema  # noqa: E402
 from policy_config import (  # noqa: E402
+    CONFIG_SUBMISSION_SCHEMA_REL_PATH,
     PERMISSIONS_REL_PATH,
     PERMISSIONS_SCHEMA_REL_PATH,
     REPO_ROOT_MARKERS,
@@ -69,15 +70,18 @@ def populate_temp_repo(
     permissions_text: str,
     perm_schema_text: str | None = None,
     sub_schema_text: str | None = None,
+    config_schema_text: str | None = None,
 ) -> Path:
     """Populate a temporary directory with repo layout files from policy_config."""
     perm_file = tmp_repo / PERMISSIONS_REL_PATH
     perm_schema_file = tmp_repo / PERMISSIONS_SCHEMA_REL_PATH
     sub_schema_file = tmp_repo / SUBMISSION_SCHEMA_REL_PATH
+    config_schema_file = tmp_repo / CONFIG_SUBMISSION_SCHEMA_REL_PATH
 
     perm_file.parent.mkdir(parents=True, exist_ok=True)
     perm_schema_file.parent.mkdir(parents=True, exist_ok=True)
     sub_schema_file.parent.mkdir(parents=True, exist_ok=True)
+    config_schema_file.parent.mkdir(parents=True, exist_ok=True)
 
     perm_file.write_text(permissions_text, encoding="utf-8")
 
@@ -88,6 +92,10 @@ def populate_temp_repo(
     if sub_schema_text is None:
         sub_schema_text = (REPO_ROOT / SUBMISSION_SCHEMA_REL_PATH).read_text(encoding="utf-8")
     sub_schema_file.write_text(sub_schema_text, encoding="utf-8")
+
+    if config_schema_text is None:
+        config_schema_text = (REPO_ROOT / CONFIG_SUBMISSION_SCHEMA_REL_PATH).read_text(encoding="utf-8")
+    config_schema_file.write_text(config_schema_text, encoding="utf-8")
 
     return tmp_repo
 
@@ -120,7 +128,7 @@ def build_submission_validator() -> Draft202012Validator:
 
 
 def make_payload(
-    cpe_name="cpe:2.3:o:microsoft:windows_10:*:*:*:*:*:*:*:*:*",
+    cpe_name="cpe:2.3:o:microsoft:windows_10:*:*:*:*:*:*:*:*",
     title="Windows 10",
 ):
     return {

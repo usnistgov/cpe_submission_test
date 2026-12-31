@@ -15,6 +15,7 @@ from policy_config import (  # noqa: E402
     PERMISSIONS_SCHEMA_REL_PATH,
     SUBMISSION_SCHEMA_REL_PATH,
 )
+import submission_common  # noqa: E402
 import validate_cpe_submission as gatekeeper  # noqa: E402
 
 
@@ -27,7 +28,7 @@ def run_tests():
     filename = "cpe/microsoft/2026-12-16-win11.json"
     blob_bytes = json.dumps(
         make_payload(
-            cpe_name="cpe:2.3:o:microsoft:windows_11:24h2:*:*:*:*:*:*:*:*",
+            cpe_name="cpe:2.3:o:microsoft:windows_11:24h2:*:*:*:*:*:*:*",
             title="Windows 11",
         )
     ).encode("utf-8")
@@ -52,16 +53,16 @@ def run_tests():
             }
         ):
             with (
-                mock.patch.object(gatekeeper, "verify_author", return_value=["cpe/microsoft/"]),
-                mock.patch.object(gatekeeper, "fetch_pr", return_value=pr_payload),
-                mock.patch.object(gatekeeper, "verify_pr"),
+                mock.patch.object(submission_common, "verify_author", return_value=["cpe/microsoft/"]),
+                mock.patch.object(submission_common, "fetch_pr", return_value=pr_payload),
+                mock.patch.object(submission_common, "verify_pr"),
                 mock.patch.object(
-                    gatekeeper,
+                    submission_common,
                     "github_api",
                     return_value=[[{"filename": filename, "status": "added", "sha": blob_sha}]],
                 ),
-                mock.patch.object(gatekeeper, "get_tree", return_value=tree_map),
-                mock.patch.object(gatekeeper, "fetch_blob", return_value=blob_bytes),
+                mock.patch.object(submission_common, "get_tree", return_value=tree_map),
+                mock.patch.object(submission_common, "fetch_blob", return_value=blob_bytes),
             ):
                 gatekeeper.main(repo_root=tmp_repo)
 
@@ -69,16 +70,16 @@ def run_tests():
                 filename: {"type": "blob", "mode": "100644", "sha": blob_sha, "size": len(blob_bytes) + 10}
             }
             with (
-                mock.patch.object(gatekeeper, "verify_author", return_value=["cpe/microsoft/"]),
-                mock.patch.object(gatekeeper, "fetch_pr", return_value=pr_payload),
-                mock.patch.object(gatekeeper, "verify_pr"),
+                mock.patch.object(submission_common, "verify_author", return_value=["cpe/microsoft/"]),
+                mock.patch.object(submission_common, "fetch_pr", return_value=pr_payload),
+                mock.patch.object(submission_common, "verify_pr"),
                 mock.patch.object(
-                    gatekeeper,
+                    submission_common,
                     "github_api",
                     return_value=[{"filename": filename, "status": "added", "sha": blob_sha}],
                 ),
-                mock.patch.object(gatekeeper, "get_tree", return_value=short_tree),
-                mock.patch.object(gatekeeper, "fetch_blob", return_value=blob_bytes),
+                mock.patch.object(submission_common, "get_tree", return_value=short_tree),
+                mock.patch.object(submission_common, "fetch_blob", return_value=blob_bytes),
             ):
                 assert_exits(gatekeeper.main, repo_root=tmp_repo, label="file size mismatch in main()")
 
@@ -130,16 +131,16 @@ def run_tests():
                     sub_schema_text=sub_schema_txt,
                 )
                 with (
-                    mock.patch.object(gatekeeper, "verify_author", return_value=["cpe/microsoft/"]),
-                    mock.patch.object(gatekeeper, "fetch_pr", return_value=pr_payload),
-                    mock.patch.object(gatekeeper, "verify_pr"),
+                    mock.patch.object(submission_common, "verify_author", return_value=["cpe/microsoft/"]),
+                    mock.patch.object(submission_common, "fetch_pr", return_value=pr_payload),
+                    mock.patch.object(submission_common, "verify_pr"),
                     mock.patch.object(
-                        gatekeeper,
+                        submission_common,
                         "github_api",
                         return_value=[[{"filename": filename, "status": "added", "sha": blob_sha}]],
                     ),
-                    mock.patch.object(gatekeeper, "get_tree", return_value=tree_map),
-                    mock.patch.object(gatekeeper, "fetch_blob", return_value=blob_bytes),
+                    mock.patch.object(submission_common, "get_tree", return_value=tree_map),
+                    mock.patch.object(submission_common, "fetch_blob", return_value=blob_bytes),
                 ):
                     assert_exits(
                         gatekeeper.main,
