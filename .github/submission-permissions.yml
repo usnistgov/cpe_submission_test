@@ -24,7 +24,6 @@ submission_folders:
     # Scoped specifically to Oracle MySQL
     allowed_parts:
       - a
-      - o
     allowed_vendors:
       - oracle
     allowed_products:
