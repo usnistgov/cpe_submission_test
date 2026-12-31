@@ -25,7 +25,7 @@ python .github/tests/test_gatekeeper_main.py
 * `test_config_validator.py` — Tests permissions schema rules, standalone config validator execution, and broken YAML/JSON/schema fixtures in a temporary `repo_root`.
 * `test_gatekeeper_main.py` — Tests `gatekeeper.main(repo_root=...)` orchestration with mocked GitHub helpers, blob size mismatches, missing environment variables, and broken repo fixtures.
 * `run_all_tests.py` — Runs all three test modules in sequence.
-* `fixtures/cpe-permissions.test.yml` — Test fixture for folder permissions and submitter mappings.
+* `fixtures/submission-permissions.test.yml` — Test fixture for folder permissions and submitter mappings.
 
 ## Adding New Test Cases
 

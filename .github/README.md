@@ -4,13 +4,13 @@ This directory contains the GitHub Actions gatekeeper for CPE submissions.
 
 ## Files
 
-* `workflows/cpe-submission-gatekeeper.yml` – Validates PRs to `working` (and config schema checks on `main`)
+* `workflows/submission-gatekeeper.yml` – Validates PRs to `working` (CPE and Config submissions; config schema checks on `main`)
 * `scripts/validate_cpe_submission.py` – Main validation orchestrator
-* `scripts/validate_configs.py` – Validates `cpe-permissions.yml` and JSON schemas
+* `scripts/validate_configs.py` – Validates `submission-permissions.yml` and JSON schemas
 * `scripts/checks/` – Individual checks for CPE submissions: permissions, path policy, file integrity, schema validation, and folder content rules
-* `cpe-permissions.yml` – Folder-centric permissions with allowed vendors/products and submitters
-* `cpe-permissions.example.json` – Example permissions structure
-* `schemas/` – JSON Schemas for permission mappings and CPE submissions
+* `submission-permissions.yml` – Folder-centric permissions with allowed vendors/products and submitters
+* `submission-permissions.example.json` – Example permissions structure
+* `schemas/` – JSON Schemas for permission mappings, CPE submissions, and Config (CVE configuration) submissions
 * `tests/test_gatekeeper_local.py` – Local unit/integration test suite
 
 ## How It Works
@@ -23,9 +23,9 @@ This directory contains the GitHub Actions gatekeeper for CPE submissions.
 
 ## Updating Mappings
 
-Edit `.github/cpe-permissions.yml` to grant or revoke folder access and update `allowed_vendors`, `allowed_products`, and `submitters`.
+Edit `.github/submission-permissions.yml` to grant or revoke folder access and update `allowed_vendors`, `allowed_products`, and `submitters`.
 
-Permission config changes are validated against `schemas/cpe-permissions.schema.json`.
+Permission config changes are validated against `schemas/submission-permissions.schema.json`.
 
 ## Local Testing
 

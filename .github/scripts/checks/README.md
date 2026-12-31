@@ -5,7 +5,7 @@ This directory contains individual validation checks used by `validate_cpe_submi
 ## Scripts
 
 ### `permissions.py`
-Loads and validates folder-centric permissions from `.github/cpe-permissions.yml`.
+Loads and validates folder-centric permissions from `.github/submission-permissions.yml`.
 - `load_permissions(repo_root)`: Loads YAML, validates against the permissions JSON Schema, and returns the `folders` mapping
 - `verify_author(actor, permissions)`: Returns the list of allowed folder prefixes for the PR author
 
