@@ -47,3 +47,4 @@ jobs:
           branch: "bot/regenerate-folder-readmes"
           base: working
           delete-branch: true
+          add-paths: '.'
