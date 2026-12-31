@@ -108,7 +108,6 @@ Configure these in the GitHub repository settings (Settings → Branches / Rules
 .github/
   CODEOWNERS
   README.md
-  cpe-submitter-permissions.json   # legacy, to be reconciled
   submission-permissions.yml
   submission-permissions.example.json
   schemas/
