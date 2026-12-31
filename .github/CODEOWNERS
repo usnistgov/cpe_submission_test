@@ -1,0 +1,5 @@
+# Code owners for NVD CPE submission gatekeeper configuration and docs
+.github/** @usnistgov/nvd-cpe-admins
+docs/** @usnistgov/nvd-cpe-admins
+cpe/**/README.md @usnistgov/nvd-cpe-admins
+configuration/**/README.md @usnistgov/nvd-cpe-admins
